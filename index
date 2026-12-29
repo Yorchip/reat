@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta de matrícula</title>
+<style>
+:root{color-scheme:light dark;--f:#fff;--t:#14213d;--a:#1f4e99}
+@media(prefers-color-scheme:dark){:root{--f:#10151f;--t:#e8ecf4;--a:#8ab4f8}}
+body{background:var(--f);color:var(--t);font:17px/1.5 system-ui,sans-serif;max-width:26rem;margin:2rem auto;padding:0 1rem}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:.7rem;margin:.4rem 0;border-radius:6px;border:2px solid var(--a);background:var(--f);color:var(--t)}
+#m{font-size:2rem;text-align:center;text-transform:uppercase;letter-spacing:.1em}
+button{background:var(--a);color:var(--f);font-weight:600;cursor:pointer}
+p{font-size:.95rem;opacity:.85}
+</style>
+</head>
+<body>
+<h1>Consulta de matrícula</h1>
+<input id="m" placeholder="1234ABC" autocomplete="off" autofocus aria-label="Matrícula">
+<button id="ir">Copiar y abrir Fomento</button>
+<p>Se copia la matrícula al portapapeles y se abre la consulta. Elige "Vehículo" y pega la matrícula.</p>
+<script>
+const URL_REAT = 'https://apps.fomento.gob.es/crgt/servlet/ServletController?modulo=datosconsulta&accion=inicio&lang=es&estilo=default';
+const $ = id => document.getElementById(id);
+
+async function abrir(){
+  const m = $('m').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!m){ $('m').focus(); return; }
+  $('m').value = m;
+  try { await navigator.clipboard.writeText(m); }
+  catch(e){ $('m').select(); document.execCommand('copy'); }
+  window.open(URL_REAT, '_blank');
+}
+$('ir').onclick = abrir;
+$('m').onkeydown = e => { if(e.key === 'Enter') abrir(); };
+</script>
+</body>
+</html>
